@@ -1,26 +1,357 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Design Tokens
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces — every level tinted toward amber (H: 70°) for subconscious brand cohesion */
+  --bg:        oklch(8.5% 0.005 70);
+  --surface:   oklch(11.5% 0.006 70);
+  --surface-2: oklch(15% 0.007 70);
+  --surface-3: oklch(19.5% 0.009 70);
+  --surface-4: oklch(25% 0.011 70);
+  --surface-5: oklch(32% 0.013 70);
+
+  /* Border (rgba kept for broad alpha-blend compatibility) */
+  --border:     rgba(255, 255, 255, 0.07);
+  --border-med: rgba(255, 255, 255, 0.12);
+
+  /* Text */
+  --text:       oklch(93% 0.006 70);
+  --text-muted: oklch(57% 0.012 70);
+  --text-dim:   oklch(36% 0.009 70);
+
+  /* Accent — amber gold */
+  --accent:       oklch(77% 0.14 70);
+  --accent-light: oklch(84% 0.10 70);
+  --accent-dim:   oklch(64% 0.15 70);
+  --accent-glow:  oklch(77% 0.14 70 / 12%);
+
+  /* Semantic status */
+  --done:        oklch(78% 0.14 158);
+  --done-bg:     oklch(78% 0.14 158 / 10%);
+  --progress:    oklch(82% 0.13 85);
+  --progress-bg: oklch(82% 0.13 85 / 10%);
+  --pending:     oklch(48% 0.02 70);
+  --pending-bg:  oklch(48% 0.02 70 / 10%);
+  --high:        oklch(62% 0.20 25);
+  --high-bg:     oklch(62% 0.20 25 / 10%);
+  --medium:      oklch(75% 0.14 62);
+  --low:         oklch(48% 0.02 70);
+
+  /* Indigo accent (charts, secondary accent) */
+  --indigo: oklch(65% 0.17 275);
 }
 
+/* ============================================================
+   Tailwind Theme
+   ============================================================ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background:   var(--bg);
+  --color-surface:      var(--surface);
+  --color-surface-2:    var(--surface-2);
+  --color-surface-3:    var(--surface-3);
+  --color-border:       var(--border);
+  --color-foreground:   var(--text);
+  --color-muted:        var(--text-muted);
+  --color-accent:       var(--accent);
+  --color-accent-light: var(--accent-light);
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-body:    'Figtree', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ============================================================
+   Base Reset
+   ============================================================ */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Figtree', sans-serif;
+  min-height: 100vh;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Atmospheric background — amber whisper top-right, green trace bottom-left */
+body::before {
+  content: '';
+  position: fixed;
+  top: -20%;
+  right: -10%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, oklch(77% 0.14 70 / 4%) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -20%;
+  left: -5%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, oklch(78% 0.14 158 / 3%) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   Typography Utilities
+   ============================================================ */
+@layer utilities {
+  .font-display {
+    font-family: 'Bricolage Grotesque', sans-serif;
+  }
+  .font-body {
+    font-family: 'Figtree', sans-serif;
+  }
+}
+
+/* ============================================================
+   Scrollbar
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface-4);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--surface-5);
+}
+
+/* ============================================================
+   Focus
+   ============================================================ */
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Form Elements
+   ============================================================ */
+input,
+textarea,
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes progressFill {
+  from { width: 0%; }
+}
+
+.progress-fill {
+  animation: progressFill 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  opacity: 0;
+  animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ganttGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.gantt-bar-fill {
+  transform-origin: left center;
+  animation: ganttGrow 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.6); }
+}
+
+.pulse-dot {
+  display: inline-block;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes todayPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.today-line {
+  animation: todayPulse 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-4) 50%, var(--surface-3) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   Card Components
+   ============================================================ */
+.roadmap-card {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--border);
+}
+
+.roadmap-card:hover {
+  border-color: oklch(77% 0.14 70 / 22%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), 0 0 0 1px oklch(77% 0.14 70 / 6%);
+}
+
+.stat-card {
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.stat-card:hover {
+  border-color: var(--border-med);
+  background: var(--surface-2) !important;
+}
+
+/* ============================================================
+   Table
+   ============================================================ */
+.table-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ============================================================
+   Phase/Priority Badges
+   ============================================================ */
+.phase-badge {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* ============================================================
+   Tooltips
+   ============================================================ */
+.tooltip-container {
+  position: relative;
+}
+
+.tooltip-container .tooltip-text {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface-3);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+  border: 1px solid var(--border);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.tooltip-container:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ============================================================
+   Reduced Motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 768px) {
+  .roadmap-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .gantt-wrapper {
+    overflow-x: auto;
+  }
+}
+
+/* ============================================================
+   Misc Helpers
+   ============================================================ */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.w-4\.5 {
+  width: 1.125rem;
+}
+
+.h-4\.5 {
+  height: 1.125rem;
 }

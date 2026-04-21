@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run:*)",
+      "Bash(node .agents/skills/impeccable/scripts/cleanup-deprecated.mjs)",
+      "Bash(find /d/work/con-island-crm -type f \\\\\\(-name *.ico -o -name *favicon* -o -name *logo* -o -name *.svg \\\\\\))",
+      "Bash(node -e \"const {Bricolage_Grotesque, Figtree} = require\\(''''next/font/google''''\\); console.log\\(''''fonts ok''''\\)\")"
+    ]
+  }
+}
